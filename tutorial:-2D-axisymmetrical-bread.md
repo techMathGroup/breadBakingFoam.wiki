@@ -191,4 +191,4 @@ Now, you can split the layout and vizualize multiple variables at once.
 
 <img alt="tutBreadAx2DAfterVizFields" src="https://github.com/techMathGroup/breadBakingFoam/blob/main/docs/tutBreadAx2DAfterVizFields.png" />
 
-Alternatively, you can try to load prepared paraview state in `ZZ_dataForPostProcessing/seeMultipleFields.pvsm`.
+Alternatively, you can load prepared paraview state in `ZZ_dataForPostProcessing/seeMultipleFields.pvsm`.
