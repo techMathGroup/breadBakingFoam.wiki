@@ -142,6 +142,15 @@ top
 ```
 This boundary condition acts as solids4foam _solidTraction_ boundary condition with zero traction and pressure, until the `sidePos` in the horizontal dimension is reached by some face. Then, this face does not move anymore.  
 
+Alternatively, you can change external heat and mass transfer coefficients for all the boundaries in `'''Boundary conditions'''` section of the  `pyCtrlScripts/runBreadAx2DOurExp.py` control script.
+```
+'''Boundary conditions'''
+kMSides = 6e-4   # -- external mass transfer coeficient
+kMBottom = 3e-4   # -- external mass transfer coeficient
+kMTop = 0.01   # -- external mass transfer coeficient
+alphaG = 9.5 # -- external heat transfer coeficient 
+```
+
 ### Internal transfer parameters
 The parameters for the internal transfer in the bread can be changed directly in the `constant/transportProperties` and `constant/thermophysicalProperties` or in `'''Internal transport parameters'''` section of the control python script (`pyCtrlScripts/runBreadAx2DOurExp.py`).
 
