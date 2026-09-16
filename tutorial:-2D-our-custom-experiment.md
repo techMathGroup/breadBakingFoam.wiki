@@ -234,11 +234,11 @@ alphaGBottom = 14
 ```
 
 ### Internal transfer parameters
-The parameters for the internal transfer in the bread can be changed directly in the `constant/transportProperties` and `constant/thermophysicalProperties` or in `'''Internal transport parameters'''` section of the control python script (`pyCtrlScripts/runBreadAx2DOurExp.py`).
+The parameters for the internal transfer in the bread can be changed directly in the `constant/transportProperties` and `constant/thermophysicalProperties` or in `'''Internal transport parameters'''` section of the control python script (`pyCtrlScripts/runBread2DOurExpFreeBreadProofing.py`).
 
 ```
-'''Internal transport parameters'''
-DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 300 K
+    '''Internal transport parameters'''
+    DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 300 K
     Dl = 6e-11  # -- liquid water difusivity in the dough
     tortOpen = 2.4   # -- tortuosity
     tortClosed = 70   # -- tortuosity (not used)
@@ -270,53 +270,63 @@ DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 
 `DFree` parameter sets up the free volumetric diffusivity of the water vapors in carbon dioxide. The temperature and composition dependence of the effective diffusivity is then calculated directly in the solver. `lambdaS` sets up the heat conductivity of the dough material with zero porosity, i.e. the absolute term in equation (5) in https://doi.org/10.1016/j.fbp.2008.04.002 that is used for calculation of the effective heat conductivity. Specific heat capacities and mass densities can be then changed by `Cp` and `rho` parameters.
 
 ### Evaporation and fermentation
-Evaporation is calculated using Hertz-Knudsen equation while the needed water activity is calculated using Oswin model with parameters measured in https://doi.org/10.1016/0260-8774(91)90020-S. Fermentation kinetics is taken directly from equation (32) in https://doi.org/10.1002/aic.10518. The parameters for all the relations for evaporation and fermentation evaluation can be changed in `constant/reactiveProperties` file or in `'''Evaporation and CO2 generation parameters'''` section of the control python script (`pyCtrlScripts/runBreadAx2DOurExp.py`).
+Evaporation is calculated using Hertz-Knudsen equation while the needed water activity is calculated using Oswin model with parameters measured in https://doi.org/10.1016/0260-8774(91)90020-S. Fermentation kinetics is taken directly from equation (32) in https://doi.org/10.1002/aic.10518. The parameters for all the relations for evaporation and fermentation evaluation can be changed in `constant/reactiveProperties` file or in `'''Evaporation and CO2 generation parameters'''` section of the control python script (`pyCtrlScripts/runBread2DOurExpFreeBreadProofing.py`).
 ```
-'''Evaporation and CO2 generation parameters'''
-# -- evaporation / condensation coeficient in Hertz-Knudsen equation
-kMPC = 0.03
+    '''Evaporation and CO2 generation parameters'''
+    # -- evaporation / condensation coeficient in Hertz-Knudsen equation
+    kMPCOpen = 0.015
+    kMPCClosed = 0.015
 
-# -- parameters for Oswin model (https://doi.org/10.1016/0260-8774(91)90020-S)
-evCoef1 = -0.0056
-evCoef2 = 5.5
+    # -- parameters for Oswin model (https://doi.org/10.1016/0260-8774(91)90020-S) (legacy -- not used)
+    evCoef1 = -0.0071
+    evCoef2 = 4.5
+    n = 0.38
 
-# -- pre-exponential factor and Tm in CO2 generation kinetics 
-# -- in equation (32) in https://doi.org/10.1002/aic.10518
-R0 = 3.5e-4 
-Tm = 308
+    # -- pre-exponential factor and Tm in CO2 generation kinetics in equation (32) in https://doi.org/10.1002/aic.10518  in (kg/m3/s)
+    R0 = 2.3e-3  
+    Tm = 313
+    deltaT = 14
 ```
 `kMPC` sets up the evaporation coefficient in the Hertz-Knudsen formula. `evCoef1` and `evCoef` are the coefficients for the Oswin model for water activity. Finally, `R0` and `Tm` are the pre-exponential factor and temperature of the fermentation maximum in CO2 generation kinetics.
 
 ### Mechanical properties
-Bread Youngs modulus and Poisson ratio can be changed directly in `constant/mechanicalProperties` file or in `'''Mechanical properties'''` section of the control python script (`pyCtrlScripts/runBreadAx2DOurExp.py`).
+Bread equalibrium shear and viscous moduli, Poisson ratio and relaxation time can be changed directly in `constant/mechanicalProperties` file or in `'''Mechanical properties'''` section of the control python script (`pyCtrlScripts/runBread2DOurExpFreeBreadProofing.py`).
 ```
-'''Mechanical properties'''
-withDeformation = 1 # -- turn on (1) /off (0) deformation
-nu = 0.15   # -- Poisson ratio
-E = 12000   # -- Youngs modulus
+    '''Mechanical properties'''
+    withDeformation = 1 # -- turn on (1) /off (0) deformation
+
+    nu = 0.14   # -- Poisson ratio
+    E = 30000   # -- Youngs modulus (legacy -- not used) 
+    mu0Raw = 147   # kappa = 2*mu*nu/(1-2*nu)   
+    muV1Raw = 7400 
+    bakedCoeff = 25
+    tau1 = 1.6
 ```
 
 ## Running the tutorial
-As written above, the tutorial can be either run directly by `Allrun` script in tutorial directory `tutorials/breadAx2DOurExp` or by control python script `pyCtrlScripts/runBreadAx2DOurExp.py` which allows further setup. 
+As written above, the tutorial can be either run directly by `Allrun` script in tutorial directory `tutorials/breadAx2DOurExp` or by control python script `pyCtrlScripts/runBread2DOurExpFreeBreadProofing.py` which allows further setup. 
 ```
 # CASE FOLDERS==========================================================
 baseCaseDir = '../tutorials/breadAx2DOurExp/' # -- base case for simulation
-outFolder = '../ZZ_cases/00_breads/breadAx2DOurExp/'
+outFolder = '../ZZ_cases/01_breadAx2DOurExp/V9_DlTDep/'
 
 # WHAT SHOULD RUN=======================================================
 prepBlockMesh = True    # -- preparation of the blockMeshDict script
 makeGeom = True # -- creation of the geometry for computation
 runDynSim = True    # -- run simulation
 runPostProcess = True   # -- run post-processing
+
+proofing = False  # -- proofing included
+proofing = True  # -- proofing included
 ```
 `baseCaseDir` sets up the tutorial directory, `outFolder` specifies path where the tutorial will be copied, modified and run. 
 
 ### Parallel run
-The tutorial is prepared to run also in parallel. It is possible to run it by changing `nCores` parameter in `pyCtrlScripts/runBreadAx2DOurExp.py` to number higher than 1.
+The tutorial is prepared to run also in parallel. It is possible to run it by changing `nCores` parameter in `pyCtrlScripts/runBread2DOurExpFreeBreadProofing.py` to number higher than 1.
 
 ## Post-processing
 ### Prepared python post-processing
-For the post-processing, it is possible to use prepared `pyCtrlScripts/runBreadAx2DOurExp.py` script, which compares the results directly with the experimental data by the generation of the following figure. 
+For the post-processing, it is possible to use prepared `pyCtrlScripts/runBread2DOurExpFreeBreadProofing.py` script, which compares the results directly with the experimental data by the generation of the following figure. 
 
 <img alt="tutBreadAx2DOurExpPostProcess" src="https://github.com/techMathGroup/breadBakingFoam/blob/main/docs/tutBreadAx2DOurExpPostProcess.png" />
 
