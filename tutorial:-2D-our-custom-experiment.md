@@ -77,7 +77,7 @@ boundaryField
 }
 ```
 
-`0.org/omegaV`
+`0.org/omegaC`
 ```
 boundaryField
 {
@@ -134,51 +134,72 @@ for pressure fixed Dirichlet value is prescribed
 `0.org/pG`
 
 ```
-sides
+boundaryField
 {
-    type breadPGMixed;
-    kM               6e-4; // -- heat transfer coefficient
-    pGInf        1e5;    // -- oven temperature
-    // -- mixed BC mandatory entires
-    refValue        uniform 1e5;
-    refGradient     uniform 0;
-    valueFraction   uniform 0;
-    value           uniform 1e5;
-}
-
-top
-{
-    type fixedValue;
-    value $internalField;
-}
-
-bottom
-{
-    type breadPGMixed;
-    kM               3e-4; // -- heat transfer coefficient
-    pGInf        1e5;    // -- oven temperature
-    // -- mixed BC mandatory entires
-    refValue        uniform 1e5;
-    refGradient     uniform 0;
-    valueFraction   uniform 0;
-    value           uniform 1e5;
+    "symmetryPatch"
+    {
+        type  symmetry;
+    }
+    
+    sides
+    {
+        type fixedValue;
+        value $internalField;
+    }
+    "(wedgeZ0|wedgeZE)"
+	{
+		type wedge;
+	}
+    bottom
+    {
+        type fixedValue;
+        value $internalField;
+    }
 }
 ```
 Similarly for the temperature, the external transport in the oven is approximated by the custom Robin boundary condition which is assumed to be same at all boundaries and can be changed in `0.org/T`.
 ``` 
-"(sides|bottom|top)"
+boundaryField
 {
-    type breadTMixed;
-    refValue        uniform 302;
-    refGradient     uniform 0;
-    valueFraction   uniform 0;
-    value           uniform 302;
-    alpha           9.5;
-    TInfTableDict   
+	
+    "symmetryPatch"
     {
-        file "$FOAM_CASE/constant/TInfTable";
-        outOfBounds warn;
+        type  symmetry;
     }
+    sides
+	{
+        type breadTMixed;
+        refValue        uniform 300;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform 300;
+        alpha           10;
+        TInfTableDict   
+        {
+            file "$FOAM_CASE/constant/TInfTable";
+            outOfBounds warn;
+        }
+	}
+
+    bottom
+	{
+        type breadTMixed;
+        // type breadTBottom;
+        refValue        uniform 300;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform 300;
+        alpha           10;
+        TInfTableDict   
+        {
+            file "$FOAM_CASE/constant/TInfTableBottom";
+            outOfBounds warn;
+        }
+	}
+    "(wedgeZ0|wedgeZE)"
+	{
+		type wedge;
+	}
 }
 ```
 
@@ -197,13 +218,19 @@ top
 ```
 This boundary condition acts as solids4foam _solidTraction_ boundary condition with zero traction and pressure, until the `sidePos` in the horizontal dimension is reached by some face. Then, this face does not move anymore.  
 
-Alternatively, you can change external heat and mass transfer coefficients for all the boundaries in `'''Boundary conditions'''` section of the  `pyCtrlScripts/runBreadAx2DOurExp.py` control script.
+Alternatively, you can change external heat and mass transfer coefficients for all the boundaries in `'''Boundary conditions'''` section of the  `pyCtrlScripts/runBread2DOurExpFreeBreadProofing.py` control script.
 ```
-'''Boundary conditions'''
-kMSides = 6e-4   # -- external mass transfer coeficient
-kMBottom = 3e-4   # -- external mass transfer coeficient
-kMTop = 0.01   # -- external mass transfer coeficient
-alphaG = 9.5 # -- external heat transfer coeficient 
+'''Boundary and initial conditions'''
+TProofing = 301
+TStart = 298
+TTop = 200
+TBottom = 200
+
+kMSidesOmega = 0.01 # -- external mass transfer coeficient 
+kMBottomOmega = 0.01
+
+alphaG = 10 # -- external heat transfer coeficient 
+alphaGBottom = 14
 ```
 
 ### Internal transfer parameters
@@ -211,25 +238,33 @@ The parameters for the internal transfer in the bread can be changed directly in
 
 ```
 '''Internal transport parameters'''
-# -- free volumetric difusivity of the water vapors in CO2 at 300 K
-DFree = 2.22e-6 
+DFree = 2.6e-5    # -- free volumetric difusivity of the water vapors in CO2 at 300 K
+    Dl = 6e-11  # -- liquid water difusivity in the dough
+    tortOpen = 2.4   # -- tortuosity
+    tortClosed = 70   # -- tortuosity (not used)
 
-# -- heat conductivity of the dough material with porosity 0, i.e. the 
-# -- absolute term in equation (5) in 
-# -- https://doi.org/10.1016/j.fbp.2008.04.002
-lambdaS = 0.44 
+    # -- heat conductivity of the dough material with porosity 0, i.e. the 
+    # -- absolute term in equation (5) in 
+    # -- https://doi.org/10.1016/j.fbp.2008.04.002
+    lambdaS = 0.42  # -- heat conductivity of the solid phase (works with addiditional)
 
-perm = 3e-12  # -- bread permeability 
+    # -- closed-cell bread intristic permeability
+    perm = 0.9e-15  # -- bread permeability 
 
-# -- heat capacities for the individual phases
-CpS = 700   # -- solid phase
-CpG = 853  # -- CO2
-CpVapor = 1878 # -- water vapors
-CpL = 4200  # -- liquid phase
+    # -- heat capacities for the individual phases
+    CpS = 1130   # -- solid phase
+    CpG = 853  # -- CO2
+    CpVapor = 1878 # -- water vapors
+    CpL = 4200  # -- liquid phase
 
-# -- mass densities for the individual phases
-rhoS = 700  # -- solid density    
-rhoL = 1000  # -- liquid density   
+    # -- mass density for the individual phases
+    rhoS = 865
+
+    # -- initial dough volumetric fraction
+    alphaD0 = 0.91 
+    if not proofing:
+        alphaD0 = 0.43
+        rhoS = 1387
 ```
 
 `DFree` parameter sets up the free volumetric diffusivity of the water vapors in carbon dioxide. The temperature and composition dependence of the effective diffusivity is then calculated directly in the solver. `lambdaS` sets up the heat conductivity of the dough material with zero porosity, i.e. the absolute term in equation (5) in https://doi.org/10.1016/j.fbp.2008.04.002 that is used for calculation of the effective heat conductivity. Specific heat capacities and mass densities can be then changed by `Cp` and `rho` parameters.
