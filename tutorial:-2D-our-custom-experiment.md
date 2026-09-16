@@ -17,68 +17,122 @@ Geometry is based on our custom experiments conducted in the laboratories at Uni
 
 <img alt="tutBreadCustomExpDescr" src="https://github.com/techMathGroup/breadBakingFoam/blob/main/docs/tutBread2DOurGeom.png" />
 
-The geometry for the tutorial is taken as a simple wedge with four different boundaries:
-* wedge (depicted in green),
-* bottom (depicted in blue), 
-* side (depicted in red), and
-* top (depicted in orange).
-
-<img alt="tutBreadCustomExpLength" src="https://github.com/techMathGroup/breadBakingFoam/blob/main/docs/tutBreadCustomExpLength.png" />
+The geometry for the tutorial is taken as a simple wedge with three different boundaries:
+* wedge,
+* bottom, and
+* side.
 
 ### Boundary conditions
-For the wedge boundary, we prescribe standard OpenFOAM _wedge_ boundary condition for all the variables. For the mass transfer (`pG` and `omegaV` variables), we prepared custom Robin external mass transfer boundary conditions _breadPGMixed_ and _breadOmegaVMixed_, respectively. The boundary conditions can be changed similarly as in other OpenFOAM software in `0.org/` directory. The boundary condition for the bottom, side and top patches differ only in the external mass transfer coefficient `kM`. Furthermore, the temporal evolution of the water vapors in oven can be changed in `constant/omegaVInfTable` as standard OpenFOAM interpolation table.
+For the wedge boundary, we prescribe standard OpenFOAM _wedge_ boundary condition for all the variables. For the mass transfer (`omegaV` and `omegaC` variables), we prepared custom Robin external mass transfer boundary conditions _breadOmegaVMixed_. The boundary conditions can be changed similarly as in other OpenFOAM software in `0.org/` directory. The boundary condition for the bottom, side and top patches differ only in the external mass transfer coefficient `kM`. Furthermore, the temporal evolution of the water vapors and carbon dioxide in oven can be changed in `constant/omegaVInfTable` `constant/omegaCInfTable` as standard OpenFOAM interpolation table.
 
 `0.org/omegaV`
 ```
-sides
+boundaryField
 {
-    type breadOmegaVMixed;
-    kM               6e-4; // -- heat transfer coefficient
+    // Zhang experiment
+    "(wedgeZ0|wedgeZE)"
+	{
+		type wedge;
+	}   
+    "symmetryPatch"
+    {
+        type  symmetry;
+    }
+    
+    sides
+    {
+        type breadOmegaVMixed;;
+        kM               1e-5; // -- mass transfer coefficient
 
-    // -- mixed BC mandatory entires
-    refValue        uniform 7.7e-3;
-    refGradient     uniform 0;
-    valueFraction   uniform 0;
-    value           uniform 7.7e-3;
-    omegaVInfTableDict   
+        // -- mixed BC mandatory entires
+        refValue        uniform 1e-3;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform 1e-3;
+        omegaVInfTableDict   
+        {
+            file "$FOAM_CASE/constant/omegaCInfTable";
+            outOfBounds warn;
+        }
+        DFieldName      DEffcM; // -- name of the diffusion coeficient field
+	}
+
+    bottom
     {
-        file "$FOAM_CASE/constant/omegaVInfTable";
-        outOfBounds warn;
-    }
-}
-top
-{
-    type breadOmegaVMixed;
-    kM               0.01; // -- heat transfer coefficient
-    // -- mixed BC mandatory entires
-    refValue        uniform 7.7e-3;
-    refGradient     uniform 0;
-    valueFraction   uniform 0;
-    value           uniform 7.7e-3;
-    omegaVInfTableDict   
-    {
-        file "$FOAM_CASE/constant/omegaVInfTable";
-        outOfBounds warn;
-    }
-}
-bottom
-{
-    type breadOmegaVMixed;
-    kM               3e-4; // -- heat transfer coefficient
-    // -- mixed BC mandatory entires
-    refValue        uniform 7.7e-3;
-    refGradient     uniform 0;
-    valueFraction   uniform 0;
-    value           uniform 7.7e-3;
-    omegaVInfTableDict   
-    {
-        file "$FOAM_CASE/constant/omegaVInfTable";
-        outOfBounds warn;
-    }
+        type breadOmegaVMixed;;
+        kM               0.01; // -- mass transfer coefficient
+
+        // -- mixed BC mandatory entires
+        refValue        uniform 1e-3;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform 1e-3;
+        omegaVInfTableDict   
+        {
+            file "$FOAM_CASE/constant/omegaCInfTable";
+            outOfBounds warn;
+        }
+        DFieldName      DEffcM; // -- name of the diffusion coeficient field
+	}
 }
 ```
 
+`0.org/omegaV`
+```
+boundaryField
+{
+    // Zhang experiment
+    "(wedgeZ0|wedgeZE)"
+	{
+		type wedge;
+	}   
+    "symmetryPatch"
+    {
+        type  symmetry;
+    }
+    
+    sides
+    {
+        type breadOmegaVMixed;;
+        kM               0.01; // -- mass transfer coefficient
+
+        // -- mixed BC mandatory entires
+        refValue        uniform 1e-3;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform 1e-3;
+        omegaVInfTableDict   
+        {
+            file "$FOAM_CASE/constant/omegaCInfTable";
+            outOfBounds warn;
+        }
+        DFieldName      DEffcM; // -- name of the diffusion coeficient field
+	}
+
+    bottom
+    {
+        type breadOmegaVMixed;;
+        kM               0.01; // -- mass transfer coefficient
+
+        // -- mixed BC mandatory entires
+        refValue        uniform 1e-3;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform 1e-3;
+        omegaVInfTableDict   
+        {
+            file "$FOAM_CASE/constant/omegaCInfTable";
+            outOfBounds warn;
+        }
+        DFieldName      DEffcM; // -- name of the diffusion coeficient field
+	}
+}
+```
+
+for pressure fixed Dirichlet value is prescribed
+
 `0.org/pG`
+
 ```
 sides
 {
