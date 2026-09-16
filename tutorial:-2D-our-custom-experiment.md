@@ -1,20 +1,21 @@
 # 2D our custom experiment
 ## Case description and setup
-This tutorial shows a two-dimensional internal simulation of the bread in our laboratory oven. External transport is resolved by custom mixed boundary conditions. The tutorial is located in `tutorials/breadAx2D` and can be:
+This tutorial shows a two-dimensional internal simulation of the bread free proofing and baking in our laboratory oven. External transport is resolved by custom mixed boundary conditions. The tutorial is located in `tutorials/breadAx2D` and can be:
 1. run directly as prepared by `Allrun` script in `tutorials/breadAx2DOurExp` folder, or
-2. modified and run by `pyCtrlScripts/runBreadAx2DOurExp.py` control script.
+2. modified and run by `pyCtrlScripts/runBread2DOurExpFreeBreadProofing.py` control script.
 
 The description of the solved equations and variables is in greater detail discussed in https://doi.org/10.14311/TPFM.2025.015. Furthermore in the solver, the solved variables are noted as: 
-* `alphaI` - volumetric fraction of the I-th phase,
+* `moisture` - relative mass fraction of liquid water with respect to solid mass
 * `T` - temperature,
 * `pG` - pressure of the gas phase,
-* `omegaV` - mass fraction of the water vapors in the gas, and
+* `omegaV` - mass fraction of the water vapors in the gas,
+* `omegaC` - mass fraction of the CO2 in the gas, and
 * `D` - deformation vector. 
 
 ### Geometry and computational mesh description
-Geometry is based on our custom experiments conducted in the laboratories at University of Chemistry and Technology. The two breads are simultaniously placed into two tin cans to measure both the temperature evolution at several different places in the bread and the bread weight. 
+Geometry is based on our custom experiments conducted in the laboratories at University of Chemistry and Technology. The two breads are simultaniously placed into oven to measure both the temperature evolution at several different places in the bread and the bread weight. 
 
-<img alt="tutBreadCustomExpDescr" src="https://github.com/techMathGroup/breadBakingFoam/blob/main/docs/tutBreadCustomExpDescr.png" />
+<img alt="tutBreadCustomExpDescr" src="https://github.com/techMathGroup/breadBakingFoam/blob/main/docs/tutBread2DOurGeom.png" />
 
 The geometry for the tutorial is taken as a simple wedge with four different boundaries:
 * wedge (depicted in green),
