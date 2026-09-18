@@ -324,24 +324,3 @@ proofing = True  # -- proofing included
 ### Parallel run
 The tutorial is prepared to run also in parallel. It is possible to run it by changing `nCores` parameter in `pyCtrlScripts/runBread2DOurExpFreeBreadProofing.py` to number higher than 1.
 
-## Post-processing
-### Prepared python post-processing
-For the post-processing, it is possible to use prepared `pyCtrlScripts/runBread2DOurExpFreeBreadProofing.py` script, which compares the results directly with the experimental data by the generation of the following figure. 
-
-<img alt="tutBreadAx2DOurExpPostProcess" src="https://github.com/techMathGroup/breadBakingFoam/blob/main/docs/tutBreadAx2DOurExpPostProcess.png" />
-
-The resulting post-processing figure consists of three plots. In the first of them the comparison of the temperature evolution in three different points for the simulation and experiment is depicted. Experimental data are loaded from `ZZ_dataForPostProcessing` directory in the tutorial. In the second plot, the total moisture content in the bread for the simulation and experiment is compared. Finally, in the third plot, the comparison of the simulation and experimental deformation at the bread top is compared.
-
-### Paraview post-processing
-To further examine the results, you can visualize them using paraview software. 
-1. run the `paraview` (in this description we use Paraview 5.12.1),
-2. open `runBreadAx2DOurExp.OpenFOAM` file, that was created during run of `Allrun` script or `pyCtrlScripts/runBreadAx2DOurExp.py`,
-3. select open data with `Open FOAM Reader`,
-
-Follow the same steps as described in the Post-Processing section of the tutorial [2D Axisymmetrical geometry acording to https://doi.org/10.1002/aic.10518](https://github.com/techMathGroup/breadBakingFoam/blob/main/docs/tutorial%3A-2D-axisymmetrical-bread.md) or load prepared paraview state in `ZZ_dataForPostProcessing/seeMultipleFields.pvsm` to get such a visualization:
-
-<img alt="tutBreadAx2DOurExpPostProcess" src="https://github.com/techMathGroup/breadBakingFoam/blob/main/docs/tutBreadAx2DOurExpAllFields.png" />
-
-Additionaly, you can save animation of growth which can be further compared with the experimental data.
-
-<img alt="tutBreadAx2DOurExpAnim" src="https://github.com/techMathGroup/breadBakingFoam/blob/main/docs/tutBreadAx2DOurExpAnim.webp" />
